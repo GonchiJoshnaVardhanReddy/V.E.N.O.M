@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bug Bounty Report",
+  "description": "Schema for bug bounty hunting reports",
+  "type": "object",
+  "required": ["engagement", "findings"],
+  "properties": {
+    "engagement": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "type": "string",
+          "description": "Primary target domain or application"
+        },
+        "start_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Engagement start timestamp"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Engagement end timestamp"
+        },
+        "duration": {
+          "type": "string",
+          "description": "Duration in human-readable format"
+        },
+        "tester": {
+          "type": "string",
+          "description": "Name of the security researcher"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of in-scope targets"
+        },
+        "program_type": {
+          "type": "string",
+          "enum": ["public", "private", "pentest"],
+          "description": "Type of security program"
+        }
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "by_severity": {
+          "type": "object",
+          "properties": {
+            "critical": { "type": "integer" },
+            "high": { "type": "integer" },
+            "medium": { "type": "integer" },
+            "low": { "type": "integer" },
+            "informational": { "type": "integer" }
+          }
+        },
+        "by_type": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/finding"
+      }
+    }
+  },
+  "definitions": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "title", "severity", "target", "description"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^BBH-\\d+$",
+          "description": "Unique finding identifier"
+        },
+        "title": {
+          "type": "string",
+          "description": "Human-readable finding title"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "high", "medium", "low", "informational"]
+        },
+        "cvss": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 10
+            },
+            "vector": {
+              "type": "string"
+            }
+          }
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string", "format": "uri" },
+            "host": { "type": "string" },
+            "path": { "type": "string" },
+            "parameter": { "type": "string" }
+          }
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed vulnerability description"
+        },
+        "impact": {
+          "type": "string",
+          "description": "Business and technical impact"
+        },
+        "steps_to_reproduce": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "poc": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "HTTP request that triggers the vulnerability"
+            },
+            "response": {
+              "type": "string",
+              "description": "HTTP response showing the vulnerability"
+            },
+            "code": {
+              "type": "string",
+              "description": "Proof-of-concept code if applicable"
+            }
+          }
+        },
+        "remediation": {
+          "type": "string",
+          "description": "Recommended fix"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cwe": {
+          "type": "string",
+          "description": "CWE identifier"
+        },
+        "cve": {
+          "type": "string",
+          "description": "Related CVE if applicable"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "resolved", "wont_fix", "duplicate"],
+          "default": "open"
+        },
+        "date_found": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "date_updated": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

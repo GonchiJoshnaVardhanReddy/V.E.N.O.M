@@ -1,0 +1,63 @@
+# V.E.N.O.M. - Context Configuration
+# Copy this to your engagement folder as .context/config.yaml
+
+# Context window level: compact|standard|extended|full
+context:
+  level: "standard"
+  
+  # Maximum findings to keep in active context
+  finding_buffer_size: 5
+  
+  # Tool output retention policy
+  tool_output_retention:
+    mode: "key"           # summary|key|detailed|all
+    max_lines: 50
+    auto_summarize: true
+    summary_threshold: 100
+  
+  # Number of previous phases to keep in context
+  phase_history_count: 2
+  
+  # Auto-save settings
+  auto_save:
+    enabled: true
+    after_tool: true
+    after_phase: true
+    on_warning: true
+    warning_threshold: 80  # % context used before warning
+  
+  # Context cleanup
+  cleanup:
+    clear_on_phase_end: false
+    archive_completed_phases: true
+    keep_raw_outputs: true
+    compress_old_data: false
+
+# Memory settings
+memory:
+  base_path: "~/.venom"
+  structure: "by-target"   # by-target|flat|legacy
+  compression: false
+  git_integration: false
+
+# Context level presets
+presets:
+  compact:
+    finding_buffer_size: 3
+    tool_output_retention: "summary"
+    phase_history_count: 1
+  
+  standard:
+    finding_buffer_size: 5
+    tool_output_retention: "key"
+    phase_history_count: 2
+  
+  extended:
+    finding_buffer_size: 10
+    tool_output_retention: "detailed"
+    phase_history_count: 3
+  
+  full:
+    finding_buffer_size: 0      # 0 = unlimited
+    tool_output_retention: "all"
+    phase_history_count: 99

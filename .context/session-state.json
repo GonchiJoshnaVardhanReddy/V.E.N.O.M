@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "created": "",
+  "updated": "",
+  "engagement": {
+    "target": "",
+    "scope": [],
+    "start_time": "",
+    "timezone": ""
+  },
+  "current_phase": "",
+  "phase_status": {
+    "recon": "not_started",
+    "scan": "not_started",
+    "attack": "not_started",
+    "document": "not_started",
+    "report": "not_started"
+  },
+  "context": {
+    "level": "standard",
+    "finding_buffer_size": 5,
+    "current_findings": [],
+    "recent_commands": [],
+    "tech_stack": []
+  },
+  "mcp": {
+    "kali_mcp": {
+      "available": false,
+      "tools": []
+    },
+    "exa_mcp": {
+      "available": false
+    }
+  },
+  "stats": {
+    "findings_total": 0,
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "informational": 0
+    }
+  }
+}

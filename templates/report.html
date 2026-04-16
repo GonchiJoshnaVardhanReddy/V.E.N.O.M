@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug Bounty Report - [TARGET]</title>
+    <style>
+        :root {
+            --critical: #d32f2f;
+            --high: #f57c00;
+            --medium: #fbc02d;
+            --low: #388e3c;
+            --informational: #1976d2;
+            --bg: #ffffff;
+            --text: #212121;
+            --text-light: #757575;
+            --border: #e0e0e0;
+            --code-bg: #f5f5f5;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header .meta {
+            color: var(--text-light);
+            font-size: 0.9em;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        .card.critical { background: #ffebee; border-color: var(--critical); }
+        .card.high { background: #fff3e0; border-color: var(--high); }
+        .card.medium { background: #fffde7; border-color: var(--medium); }
+        .card.low { background: #e8f5e9; border-color: var(--low); }
+        .card.total { background: #e3f2fd; }
+        
+        .card .count {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+        .card .label {
+            font-size: 0.85em;
+            color: var(--text-light);
+            text-transform: uppercase;
+        }
+        
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: white;
+        }
+        
+        .severity-badge.critical { background: var(--critical); }
+        .severity-badge.high { background: var(--high); }
+        .severity-badge.medium { background: var(--medium); color: var(--text); }
+        .severity-badge.low { background: var(--low); }
+        .severity-badge.informational { background: var(--informational); }
+        
+        .finding {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .finding h2 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .finding .url {
+            color: var(--informational);
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        
+        .finding section {
+            margin-top: 20px;
+        }
+        
+        .finding h3 {
+            font-size: 1em;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        pre {
+            background: var(--code-bg);
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-size: 0.85em;
+            border: 1px solid var(--border);
+        }
+        
+        code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+        }
+        
+        .footer {
+            margin-top: 60px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.85em;
+        }
+        
+        @media print {
+            body { padding: 20px; }
+            .finding { break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Bug Bounty Report</h1>
+        <div class="meta">
+            <strong>[TARGET]</strong> | [DATE] | Duration: [DURATION]
+        </div>
+    </div>
+    
+    <div class="summary-cards">
+        <div class="card critical">
+            <div class="count">[X]</div>
+            <div class="label">Critical</div>
+        </div>
+        <div class="card high">
+            <div class="count">[X]</div>
+            <div class="label">High</div>
+        </div>
+        <div class="card medium">
+            <div class="count">[X]</div>
+            <div class="label">Medium</div>
+        </div>
+        <div class="card low">
+            <div class="count">[X]</div>
+            <div class="label">Low</div>
+        </div>
+        <div class="card total">
+            <div class="count">[X]</div>
+            <div class="label">Total</div>
+        </div>
+    </div>
+    
+    <h2>Findings</h2>
+    
+    <div class="finding" id="bbh-001">
+        <h2><span class="severity-badge critical">Critical</span> BBH-001: [Finding Title]</h2>
+        <div class="url"><code>https://api.example.com/endpoint</code></div>
+        
+        <section>
+            <h3>Description</h3>
+            <p>[Description of the vulnerability]</p>
+        </section>
+        
+        <section>
+            <h3>Impact</h3>
+            <p>[Impact on business and users]</p>
+        </section>
+        
+        <section>
+            <h3>Steps to Reproduce</h3>
+            <ol>
+                <li>Navigate to [URL]</li>
+                <li>Modify parameter [name] to [value]</li>
+                <li>Observe [result]</li>
+            </ol>
+        </section>
+        
+        <section>
+            <h3>Proof of Concept</h3>
+            <pre>[HTTP Request/Response]</pre>
+        </section>
+        
+        <section>
+            <h3>Remediation</h3>
+            <p>[How to fix]</p>
+        </section>
+    </div>
+    
+    <div class="footer">
+        <p>Report generated by Bug Bounty Hunter Skill | [DATE]</p>
+    </div>
+</body>
+</html>
