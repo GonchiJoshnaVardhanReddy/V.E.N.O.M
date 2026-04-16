@@ -1,4 +1,15 @@
-# Bug Bounty Hunter - Quick Commands Reference
+# V.E.N.O.M - Quick Commands Reference
+
+## V.E.N.O.M Router
+
+```bash
+# Router entrypoint
+./scripts/venom.sh help
+./scripts/venom.sh start example.com
+./scripts/venom.sh context summary
+./scripts/venom.sh scope list
+./scripts/venom.sh search web "SQL injection"
+```
 
 ## Reconnaissance
 

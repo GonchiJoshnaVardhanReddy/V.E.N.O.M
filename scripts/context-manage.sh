@@ -1,17 +1,42 @@
 #!/bin/bash
 # V.E.N.O.M. - Context Management Script
-# Usage: ./context-manage.sh [command] [args]
+# Usage: ./context-manage.sh [command] [args] [--context-dir path]
 
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONTEXT_DIR="${1:-.}"
+COMMAND="${1:-}"
+shift || true
+CONTEXT_DIR="."
+CONTEXT_DIR_SET=0
+ARGS=()
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --context-dir)
+            if [ -z "${2:-}" ] || [[ "$2" == --* ]]; then
+                echo "Error: --context-dir requires a path"
+                exit 1
+            fi
+            CONTEXT_DIR="$2"
+            CONTEXT_DIR_SET=1
+            shift 2
+            ;;
+        *)
+            ARGS+=("$1")
+            shift
+            ;;
+    esac
+done
 
 show_help() {
     cat << EOF
 V.E.N.O.M. - Context Management
 
-Usage: ./context-manage.sh [command] [args]
+Usage: ./context-manage.sh [command] [args] [--context-dir path]
+
+Options:
+    --context-dir path     Override context directory (default: current directory)
 
 Commands:
     init [target]           Initialize new engagement context
@@ -26,11 +51,118 @@ Commands:
     status                  Show context status
 
 Examples:
-    ./context-manage.sh init example.com
-    ./context-manage.sh save
+    ./context-manage.sh init example.com --context-dir .context
+    ./context-manage.sh save --context-dir .context
     ./context-manage.sh load findings
     ./context-manage.sh level extended
 EOF
+}
+
+make_tmp_file() {
+    local dir="$1"
+    echo "$dir/.tmp.$(date +%s).$$.$RANDOM"
+}
+
+to_windows_path() {
+    local path="$1"
+    if [[ "$path" == /mnt/*/* ]]; then
+        local drive="${path#/mnt/}"
+        drive="${drive%%/*}"
+        local rest="${path#/mnt/$drive/}"
+        echo "${drive^^}:/${rest}"
+        return
+    fi
+    echo "$path"
+}
+
+apply_jq_update() {
+    local file="$1"
+    shift
+    local tmp_file
+    tmp_file="$(make_tmp_file "$(dirname "$file")")"
+    if command -v jq >/dev/null 2>&1; then
+        jq "$@" "$file" > "$tmp_file" && mv "$tmp_file" "$file"
+        return
+    fi
+
+    local python_cmd=""
+    if command -v python3 >/dev/null 2>&1; then
+        python_cmd="python3"
+    elif command -v python >/dev/null 2>&1; then
+        python_cmd="python"
+    elif command -v python.exe >/dev/null 2>&1; then
+        python_cmd="python.exe"
+    else
+        echo "Error: jq is not installed and no Python interpreter was found (python3, python, python.exe)." >&2
+        return 1
+    fi
+
+    local file_path
+    local tmp_path
+    file_path="$file"
+    tmp_path="$tmp_file"
+    if [ "$python_cmd" = "python.exe" ]; then
+        file_path="$(to_windows_path "$file")"
+        tmp_path="$(to_windows_path "$tmp_file")"
+    fi
+
+    "$python_cmd" - "$file_path" "$tmp_path" "$@" <<'PY'
+import json
+import sys
+
+file_path = sys.argv[1]
+tmp_path = sys.argv[2]
+args = sys.argv[3:]
+vars_map = {}
+filter_expr = None
+index = 0
+
+while index < len(args):
+    if args[index] == "--arg":
+        vars_map[args[index + 1]] = args[index + 2]
+        index += 3
+        continue
+    filter_expr = args[index]
+    index += 1
+
+with open(file_path, "r", encoding="utf-8") as fh:
+    data = json.load(fh)
+
+if filter_expr == ".last_update = $ts":
+    data["last_update"] = vars_map.get("ts")
+elif filter_expr == ".updated = $ts":
+    data["updated"] = vars_map.get("ts")
+elif filter_expr == ".context.level = $level":
+    data.setdefault("context", {})["level"] = vars_map.get("level")
+elif filter_expr == ".findings_buffer = [] | .last_update = $ts":
+    data["findings_buffer"] = []
+    data["last_update"] = vars_map.get("ts")
+else:
+    raise SystemExit(f"Unsupported jq filter: {filter_expr}")
+
+with open(tmp_path, "w", encoding="utf-8") as fh:
+    json.dump(data, fh, indent=2)
+PY
+    mv "$tmp_file" "$file"
+}
+
+validate_args() {
+    local expected_min="$1"
+    local expected_max="$2"
+    local usage="$3"
+
+    if [ "$CONTEXT_DIR_SET" -eq 0 ] && [ "${#ARGS[@]}" -eq $((expected_max + 1)) ]; then
+        CONTEXT_DIR="${ARGS[${#ARGS[@]}-1]}"
+        ARGS=("${ARGS[@]:0:${#ARGS[@]}-1}")
+    fi
+
+    if [ "${#ARGS[@]}" -lt "$expected_min" ] || [ "${#ARGS[@]}" -gt "$expected_max" ]; then
+        echo "Error: Unexpected arguments for command '$COMMAND'."
+        if [ -n "$usage" ]; then
+            echo "Usage: $usage"
+        fi
+        exit 1
+    fi
 }
 
 init_context() {
@@ -115,11 +247,11 @@ save_context() {
     TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
     
     if [ -f "$CONTEXT_DIR/warm-memory.json" ]; then
-        sed -i "s/last_update.*/last_update\": \"$TIMESTAMP\"/" "$CONTEXT_DIR/warm-memory.json"
+        apply_jq_update "$CONTEXT_DIR/warm-memory.json" --arg ts "$TIMESTAMP" '.last_update = $ts'
     fi
     
     if [ -f "$CONTEXT_DIR/session-state.json" ]; then
-        sed -i "s/updated.*/updated\": \"$TIMESTAMP\"/" "$CONTEXT_DIR/session-state.json"
+        apply_jq_update "$CONTEXT_DIR/session-state.json" --arg ts "$TIMESTAMP" '.updated = $ts'
     fi
     
     echo "Context saved at $TIMESTAMP"
@@ -190,15 +322,19 @@ show_summary() {
 set_level() {
     LEVEL="$1"
     VALID_LEVELS="compact standard extended full"
-    
-    if [[ ! "$VALID_LEVELS" =~ "$LEVEL" ]]; then
-        echo "Invalid level: $LEVEL"
-        echo "Valid levels: $VALID_LEVELS"
-        exit 1
-    fi
+
+    case "$LEVEL" in
+        compact|standard|extended|full)
+            ;;
+        *)
+            echo "Invalid level: $LEVEL"
+            echo "Valid levels: $VALID_LEVELS"
+            exit 1
+            ;;
+    esac
     
     if [ -f "$CONTEXT_DIR/session-state.json" ]; then
-        sed -i "s/\"level\": \"[^\"]*\"/\"level\": \"$LEVEL\"/" "$CONTEXT_DIR/session-state.json"
+        apply_jq_update "$CONTEXT_DIR/session-state.json" --arg level "$LEVEL" '.context.level = $level'
         echo "Context level set to: $LEVEL"
     else
         echo "Error: No session state found"
@@ -224,8 +360,7 @@ clear_buffer() {
     TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
     
     if [ -f "$CONTEXT_DIR/warm-memory.json" ]; then
-        sed -i 's/"findings_buffer": \[[^\]]*\]/"findings_buffer": []/' "$CONTEXT_DIR/warm-memory.json"
-        sed -i "s/last_update.*/last_update\": \"$TIMESTAMP\"/" "$CONTEXT_DIR/warm-memory.json"
+        apply_jq_update "$CONTEXT_DIR/warm-memory.json" --arg ts "$TIMESTAMP" '.findings_buffer = [] | .last_update = $ts'
         echo "Finding buffer cleared"
     else
         echo "No warm memory found"
@@ -262,15 +397,15 @@ show_status() {
     fi
 }
 
-case "$1" in
-    init)         init_context "$2" ;;
-    save)         save_context ;;
-    load)         load_context "$2" ;;
-    clear)        clear_warm_memory ;;
-    summary)      show_summary ;;
-    level)        set_level "$2" ;;
-    buffer)       case "$2" in show) show_buffer ;; clear) clear_buffer ;; esac ;;
-    reset)        full_reset ;;
-    status)       show_status ;;
+case "$COMMAND" in
+    init)         validate_args 1 1 "./context-manage.sh init <target> [--context-dir path]"; init_context "${ARGS[0]}" ;;
+    save)         validate_args 0 0 "./context-manage.sh save [--context-dir path]"; save_context ;;
+    load)         validate_args 0 1 "./context-manage.sh load [type] [--context-dir path]"; load_context "${ARGS[0]}" ;;
+    clear)        validate_args 0 0 "./context-manage.sh clear [--context-dir path]"; clear_warm_memory ;;
+    summary)      validate_args 0 0 "./context-manage.sh summary [--context-dir path]"; show_summary ;;
+    level)        validate_args 1 1 "./context-manage.sh level <level> [--context-dir path]"; set_level "${ARGS[0]}" ;;
+    buffer)       validate_args 1 1 "./context-manage.sh buffer <show|clear> [--context-dir path]"; case "${ARGS[0]}" in show) show_buffer ;; clear) clear_buffer ;; *) echo "Error: Invalid buffer command '${ARGS[0]}'"; echo "Usage: ./context-manage.sh buffer <show|clear> [--context-dir path]"; exit 1 ;; esac ;;
+    reset)        validate_args 0 0 "./context-manage.sh reset [--context-dir path]"; full_reset ;;
+    status)       validate_args 0 0 "./context-manage.sh status [--context-dir path]"; show_status ;;
     *)            show_help ;;
 esac

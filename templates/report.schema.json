@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Bug Bounty Report",
-  "description": "Schema for bug bounty hunting reports",
+  "title": "V.E.N.O.M Report",
+  "description": "Schema for V.E.N.O.M reports",
   "type": "object",
   "required": ["engagement", "findings"],
   "properties": {
@@ -82,8 +82,8 @@
       "properties": {
         "id": {
           "type": "string",
-          "pattern": "^BBH-\\d+$",
-          "description": "Unique finding identifier"
+          "pattern": "^VENOM-\\d{3}-(critical|high|medium|low|informational)-[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "description": "Unique finding identifier (VENOM-001-critical-sqli)"
         },
         "title": {
           "type": "string",

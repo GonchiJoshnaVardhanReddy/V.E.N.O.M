@@ -1,4 +1,4 @@
-# V.E.N.O.M. - Vulnerability Enumeration & Network Offensive Module
+# V.E.N.O.M - Vulnerability Enumeration & Network Offensive Module
 
 A comprehensive, agent-agnostic offensive security skill for full-spectrum vulnerability testing.
 
@@ -56,10 +56,16 @@ mcporter config add exa https://mcp.exa.ai/mcp
 /report generate all
 ```
 
+### 4. Smoke Test
+
+```bash
+bash scripts/smoke-test.sh all
+```
+
 ## Directory Structure
 
 ```
-bug-bounty-hunter/
+V.E.N.O.M/
 ├── SKILL.md                    # Main skill documentation
 ├── README.md                   # This file
 ├── scripts/
