@@ -12,7 +12,7 @@
 Use the finding template:
 ```
 findings/
-└── [id]-[severity]-[type].md
+└── VENOM-[NNN]-[severity]-[type].md
 ```
 
 ### Required Fields
@@ -115,32 +115,33 @@ gnome-screenshot -a
 
 ## Finding ID Format
 ```
-BBH-[NUMBER]-[SEVERITY]-[TYPE]
+VENOM-[NNN]-[severity]-[type]
 ```
+NNN is a zero-padded 3-digit number, severity is lowercase (critical|high|medium|low|informational), and type is a lowercase slug.
 
 Examples:
 ```
-BBH-001-critical-sqli
-BBH-002-high-xss-stored
-BBH-003-medium-idor
+VENOM-001-critical-sqli
+VENOM-002-high-xss-stored
+VENOM-003-medium-idor
 ```
 
 ## Output Files
 
 ```
 findings/
-├── BBH-001-critical-sqli.md
-├── BBH-002-high-xss-stored.md
-├── BBH-003-medium-idor.md
+├── VENOM-001-critical-sqli.md
+├── VENOM-002-high-xss-stored.md
+├── VENOM-003-medium-idor.md
 └── pocs/
-    ├── BBH-001-request.txt
-    ├── BBH-001-response.txt
-    └── BBH-001-poc.py
+    ├── VENOM-001-critical-sqli-poc.py
+    ├── VENOM-001-critical-sqli-request.txt
+    └── VENOM-001-critical-sqli-response.txt
 
 screenshots/
-├── BBH-001-target.png
-├── BBH-001-payload.png
-└── BBH-001-impact.png
+├── VENOM-001-critical-sqli-target-url.png
+├── VENOM-001-critical-sqli-vuln-demo.png
+└── VENOM-001-critical-sqli-impact.png
 ```
 
 ## Next Phase

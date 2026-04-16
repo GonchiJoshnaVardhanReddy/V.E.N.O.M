@@ -29,10 +29,19 @@ echo "[1/7] Creating directory structure..."
 mkdir -p "$ENGAGEMENT_DIR"/{.context,.memory,recon,scans,findings,pocs,screenshots,reports}
 
 echo "[2/7] Initializing context..."
-"$SCRIPT_DIR/context-manage.sh" init "$TARGET" "$ENGAGEMENT_DIR/.context"
+"$SCRIPT_DIR/context-manage.sh" init "$TARGET" --context-dir "$ENGAGEMENT_DIR/.context"
 
 echo "[3/7] Detecting MCP servers..."
-"$SCRIPT_DIR/mcp-detect.sh" 2>&1 | head -20
+MCP_OUTPUT=""
+if MCP_OUTPUT="$(bash "$SCRIPT_DIR/mcp-detect.sh" </dev/null 2>&1)"; then
+    MCP_STATUS=0
+else
+    MCP_STATUS=$?
+fi
+head -20 <<< "$MCP_OUTPUT"
+if [ "$MCP_STATUS" -ne 0 ]; then
+    echo "Warning: MCP detection failed (status $MCP_STATUS). Continuing..."
+fi
 
 echo "[4/7] Copying templates..."
 cp -n "$SKILL_DIR/templates/"* "$ENGAGEMENT_DIR/" 2>/dev/null || true

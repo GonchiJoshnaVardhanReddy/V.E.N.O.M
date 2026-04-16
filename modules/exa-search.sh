@@ -171,22 +171,34 @@ auto_research() {
 }
 
 main() {
-    MODE="$1"
-    shift
-    
+    MODE="${1:-}"
+    if [ "$#" -gt 0 ]; then
+        shift
+    fi
+
+    case "$MODE" in
+        web|code|cve|vuln|auto)
+            if ! check_exa; then
+                return 1
+            fi
+            ;;
+        help|-h|--help|"")
+            show_help
+            return 0
+            ;;
+        *)
+            echo "Unknown mode: $MODE"
+            show_help
+            return 1
+            ;;
+    esac
+
     case "$MODE" in
         web)    web_search "$@" ;;
         code)   code_search "$@" ;;
         cve)    cve_lookup "$@" ;;
         vuln)   vuln_search "$@" ;;
         auto)   auto_research "$@" ;;
-        help|-h|--help) show_help ;;
-        *)      
-            if [ -n "$MODE" ]; then
-                echo "Unknown mode: $MODE"
-            fi
-            show_help
-            ;;
     esac
 }
 

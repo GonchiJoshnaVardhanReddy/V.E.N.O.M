@@ -1,4 +1,5 @@
-# Finding: [ID]-[SEVERITY]-[TYPE]
+# Finding: VENOM-001-critical-sqli
+Format: VENOM-001-critical-sqli (3-digit number + lowercase severity + type slug).
 
 ## Summary
 [Brief one-line description of the finding]
@@ -53,12 +54,13 @@
 - [Link to fix documentation]
 
 ## Screenshots
-![Description](screenshots/[finding-id]-01.png)
-![Description](screenshots/[finding-id]-02.png)
+![Target URL](../screenshots/VENOM-001-critical-sqli-target-url.png)
+![Vulnerability Demonstration](../screenshots/VENOM-001-critical-sqli-vuln-demo.png)
+![Impact](../screenshots/VENOM-001-critical-sqli-impact.png)
 
 ## Metadata
-- **Finding ID:** BBH-[NUMBER]
+- **Finding ID:** VENOM-001-critical-sqli
 - **Date Found:** [DATE]
 - **Last Updated:** [DATE]
-- **Status:** [Open/In Progress/Closed]
+- **Status:** open | in_progress | resolved | wont_fix | duplicate
 - **CVSS Score:** [if calculated]

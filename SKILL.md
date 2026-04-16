@@ -7,7 +7,7 @@ author: user-built
 date_added: "2026-04-14"
 ---
 
-# V.E.N.O.M. - Vulnerability Enumeration & Network Offensive Module
+# V.E.N.O.M - Vulnerability Enumeration & Network Offensive Module
 
 ## Purpose
 
@@ -127,18 +127,19 @@ hunting:
 │   ├── dir-enum/
 │   └── screenshots/
 ├── findings/
-│   ├── [id]-[severity]-[type].md
+│   ├── VENOM-[NNN]-[severity]-[type].md
 │   └── pocs/
-│       ├── [finding-id]-poc.py
-│       ├── [finding-id]-request.txt
-│       └── [finding-id]-response.txt
+│       ├── VENOM-[NNN]-[severity]-[type]-poc.py
+│       ├── VENOM-[NNN]-[severity]-[type]-request.txt
+│       └── VENOM-[NNN]-[severity]-[type]-response.txt
 ├── screenshots/
-│   └── [finding-id]-[description].png
+│   └── VENOM-[NNN]-[severity]-[type]-[description].png
 └── reports/
     ├── report.md
     ├── report.html
     └── report.json
 ```
+Format: VENOM-[NNN]-[severity]-[type] (NNN is zero-padded 3-digit, severity lowercase, type lowercase slug).
 
 ---
 
@@ -388,7 +389,8 @@ Layer 3: ARCHIVE (External)
 ### Finding Template
 
 ```markdown
-# Finding: [ID]-[SEVERITY]-[TYPE]
+# Finding: VENOM-[NNN]-[severity]-[type]
+Format: VENOM-001-critical-sqli (NNN zero-padded 3-digit, severity lowercase, type lowercase slug).
 
 ## Summary
 [One sentence description]
@@ -427,7 +429,9 @@ Critical | High | Medium | Low | Informational
 - [Link 2]
 
 ## Screenshots
-![screenshot1](screenshots/xxx.png)
+![Target URL](../screenshots/VENOM-001-critical-sqli-target-url.png)
+![Vulnerability Demonstration](../screenshots/VENOM-001-critical-sqli-vuln-demo.png)
+![Impact](../screenshots/VENOM-001-critical-sqli-impact.png)
 ```
 
 ### Severity Ratings
@@ -468,16 +472,22 @@ Critical | High | Medium | Low | Informational
 {
   "engagement": {
     "target": "example.com",
-    "date": "2026-04-14",
-    "duration": "48 hours"
+    "start_date": "2026-04-14T09:00:00Z",
+    "end_date": "2026-04-16T09:00:00Z",
+    "duration": "48 hours",
+    "tester": "Security Researcher",
+    "scope": ["*.example.com", "api.example.com"],
+    "program_type": "public"
   },
-  "scope": ["*.example.com", "api.example.com"],
   "findings": [
     {
-      "id": "BBH-001",
+      "id": "VENOM-001-critical-sqli",
       "title": "SQL Injection in /api/users",
       "severity": "critical",
-      "target": "https://api.example.com",
+      "target": {
+        "url": "https://api.example.com/users",
+        "parameter": "id"
+      },
       "description": "...",
       "steps_to_reproduce": ["..."],
       "impact": "...",
@@ -491,10 +501,19 @@ Critical | High | Medium | Low | Informational
   ],
   "statistics": {
     "total": 5,
-    "critical": 1,
-    "high": 2,
-    "medium": 1,
-    "low": 1
+    "by_severity": {
+      "critical": 1,
+      "high": 2,
+      "medium": 1,
+      "low": 1,
+      "informational": 0
+    },
+    "by_type": {
+      "sqli": 1,
+      "xss": 2,
+      "idor": 1,
+      "misconfig": 1
+    }
   }
 }
 ```
@@ -643,7 +662,7 @@ If target NOT in scope:
 | `templates/finding.md` | Finding template |
 | `templates/report.md` | Markdown report |
 | `templates/report.html` | HTML report |
-| `templates/report.json` | JSON report schema |
+| `templates/report.schema.json` | JSON report schema |
 | `modules/scope-validator.sh` | Scope checking |
 | `modules/exa-search.sh` | Exa integration |
 | `modules/tech-fingerprint.sh` | Tech detection |
@@ -745,4 +764,4 @@ For agents without MCP:
 
 ---
 
-*Built for ethical bug bounty hunters with proper authorization.*
+*Built for ethical security researchers with proper authorization.*
